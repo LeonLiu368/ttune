@@ -1,0 +1,16 @@
+{
+  "fetched_at": "2026-12-04T06:42:38+00:00",
+  "method": "scraper",
+  "files": [
+    {
+      "file": "90105a.pdf",
+      "url": "https://www.hud.gov/sites/dfiles/OCHCO/documents/90105a.pdf",
+      "final_url": "https://www.hud.gov/sites/dfiles/OCHCO/documents/90105a.pdf",
+      "status": 200,
+      "content_type": "application/pdf",
+      "bytes": 141421,
+      "sha256": "8c0f96c59c3a2d14e07c75ba2a60a226559e38b3297b07a3c3b9cb245111e3e6"
+    }
+  ],
+  "errors": []
+}
