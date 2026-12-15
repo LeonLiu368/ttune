@@ -8,7 +8,7 @@ Everything heavy runs on GitHub's free runners: evals, task builds, the agentic 
 |---|---|---|---|---|---|
 | Tests | `tests.yml` | Every push and PR | $0 | none | Pass or fail |
 | Harbor tasks | `harbor.yml` | Pushes and PRs that touch tasks or scoring; by hand | $0 | none | The Oracle scores 1.0 and an empty answer scores 0 on every sample task, in Docker |
-| Viewer site | `pages.yml` | Pushes that touch results, tasks, households, documents or the viewer; by hand | $0 | none | The [eval viewer](https://leonliu368.github.io/ttune/) on GitHub Pages |
+| Viewer site | `pages.yml` | Pushes that touch results, tasks, households or documents; by hand | $0 | none | The [results site](https://leonliu368.github.io/ttune/) on GitHub Pages |
 | Scrape sources | `scrape.yml` | Monthly (06:17 UTC on the 3rd); by hand | $0 | none | A PR with new source snapshots and the PolicyEngine check |
 | Eval (self-hosted model) | `eval-local.yml` | By hand | $0 | none | A PR with an evals run |
 | Eval | `eval.yml` | By hand | $0 unless `allow_paid` | `OPENROUTER_API_KEY` | A PR with an evals run |
@@ -32,7 +32,7 @@ This workflow first checks that `tasks/` matches what `python -m harbortask buil
 
 ### Viewer site
 
-This workflow builds the static viewer and publishes it to GitHub Pages: the experiments, the 400 holdout tasks with their files and PDFs, and every run in `evals/results/`. It never includes train or validation tasks.
+This workflow exports the 400 holdout tasks (with their files and PDFs) and every run in `evals/results/` with `python -m harbortask bundle`, builds the site with [evals-viewer](https://github.com/LeonLiu368/evals-viewer), and publishes it to GitHub Pages. It never includes train or validation tasks.
 
 ### Scrape sources
 

@@ -18,8 +18,8 @@
     }
   },
   "notes": {
-    "20261109-0653-harbor-qwen3-4b-instruct": "base model, all 400 tasks",
-    "20261102-0558-harbor-qwen3-4b-instruct": "base model, first run: 276 of 400 tasks",
-    "20261030-2220-local-qwen3-4b-instruct-docs-n20": "smoke test: 20 + 20 tasks"
+    "20261109-0653-harbor-qwen3-4b-instruct": "base, all 400 tasks",
+    "20261102-0558-harbor-qwen3-4b-instruct": "base, first run: 276 tasks",
+    "20261030-2220-local-qwen3-4b-instruct-docs-n20": "smoke test: 40 tasks"
   }
 }

@@ -7,7 +7,7 @@ import io
 
 import pytest
 
-MODULES = ["scraper", "envgen", "docgen", "evals", "harbortask", "viewer"]
+MODULES = ["scraper", "envgen", "docgen", "evals", "harbortask"]
 
 
 def parser_of(module: str) -> argparse.ArgumentParser:

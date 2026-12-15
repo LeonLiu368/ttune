@@ -18,7 +18,7 @@
 | [data/documents/README.md](../data/documents/README.md) | Document packets, distractors, gaps and the truth that follows them |
 | [tasks/README.md](../tasks/README.md) | The Harbor tasks, the reward-hack audit and the splits |
 | [evals/README.md](../evals/README.md) | One-reply evaluation, scoring and comparisons |
-| [viewer/README.md](../viewer/README.md) | The eval viewer and its local launch server |
+| [evals-viewer](https://github.com/LeonLiu368/evals-viewer) | The results site's viewer, in its own repo; `python -m harbortask bundle` feeds it |
 | [sft/README.md](../sft/README.md) | The SFT data, the Colab notebook and the teacher route |
 
 ## Research notes

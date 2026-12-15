@@ -1,13 +1,14 @@
 name: Viewer site
 
-# Publishes the read-only eval viewer to GitHub Pages whenever results or the viewer change on main.
+# Publishes ttune's results with evals-viewer (github.com/LeonLiu368/evals-viewer) to GitHub Pages whenever results or
+# tasks change on main: `python -m harbortask bundle` exports the holdout tasks and every run, evals-viewer builds the site.
 # One-time setup: repository Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
 on:
   push:
     branches: [main]
     paths:
       - "evals/results/**"
-      - "viewer/**"
+      - "requirements-viewer.txt"
       - "data/households/**"
       - "data/documents/**"
       - "evals/experiments.json"
@@ -35,10 +36,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      # reportlab draws each task's PDFs for the Tasks section.
-      - run: pip install -r requirements-docgen.txt
+      # evals-viewer, and reportlab to draw each task's PDFs.
+      - run: pip install -r requirements-viewer.txt
 
-      - run: python -m viewer build --out _site
+      - run: python -m harbortask bundle --out build/bundle && evals-viewer validate --bundle build/bundle
+
+      - run: evals-viewer build --bundle build/bundle --out _site
 
       - uses: actions/upload-pages-artifact@v3
         with:

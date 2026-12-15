@@ -5,7 +5,7 @@ An RL environment for public-benefits eligibility, in the [Harbor](https://githu
 An agent gets a household's paperwork as PDFs (an application, pay stubs, a lease, benefit letters) and a terminal. It works out SNAP, the EITC, Medicaid and WIC, using [PolicyEngine](https://github.com/PolicyEngine/policyengine-us) as a calculator, and writes its answer to a file. A separate verifier scores that answer against PolicyEngine's exact result. Every household is synthetic, so there's no private data.
 
 - **Status:** [ROADMAP.md](ROADMAP.md) has what's done, in progress and next, and every finding so far.
-- **Results:** the [eval viewer](https://leonliu368.github.io/ttune/) has every experiment and task: a leaderboard per experiment, each task's documents as the agent sees them, and every trial's answer and agent steps next to PolicyEngine's answer.
+- **Results:** the [results site](https://leonliu368.github.io/ttune/), built with [evals-viewer](https://github.com/LeonLiu368/evals-viewer), has every experiment and task: a leaderboard per experiment, each task's documents as the agent sees them, and every trial's agent steps and answer next to PolicyEngine's.
 - **How it works:** [docs/architecture.md](docs/architecture.md).
 
 ## How it works
@@ -18,7 +18,7 @@ flowchart LR
   D --> E[Harbor tasks: harbortask]
   P[(PolicyEngine)] -. correct answers .-> C
   P -. calculator and grader .-> E
-  E --> F[Evaluate: evals, viewer]
+  E --> F[Evaluate: evals, evals-viewer]
   E --> G[Train: SFT, then GRPO]
 ```
 
@@ -53,7 +53,8 @@ python -m pytest -q                                               # the PolicyEn
 
 python -m harbortask build --samples                              # rebuild the 6 sample tasks in tasks/
 harbor run -p tasks/benefits-5e5278f3df -a oracle -e docker       # the reference answer: reward 1.0 (needs Docker, Harbor 0.25.0)
-python -m viewer build && python -m http.server -d _site          # the eval viewer, locally
+pip install -r requirements-viewer.txt                            # evals-viewer, for the results site
+python -m harbortask bundle && evals-viewer serve --bundle build/bundle   # the results site, locally
 ```
 
 [docs/commands.md](docs/commands.md) lists every command. [docs/workflows.md](docs/workflows.md) covers the GitHub Actions workflows that run the evals, build the splits and write the training data. It also lists the secrets they need and what each one costs.
@@ -67,7 +68,6 @@ python -m viewer build && python -m http.server -d _site          # the eval vie
 | [`docgen/`](docgen/) | Documents, distractors and gaps, the truth that follows the documents, and the PDF renderer ([data/documents/README.md](data/documents/README.md)) |
 | [`harbortask/`](harbortask/) | Harbor tasks: generator, verifier, calculator, reward-hack audit, splits, agentic baseline, SFT data ([tasks/README.md](tasks/README.md)) |
 | [`evals/`](evals/README.md) | Run a model over a set, score it, compare ID with OOD |
-| [`viewer/`](viewer/README.md) | The eval viewer: experiments, tasks with their PDFs and trajectories, runs; and a local server that can start runs |
 | [`data/`](data/README.md) | Raw sources, parsed rows, checks, household sets and document packets |
 | [`tasks/`](tasks/README.md) | 6 sample tasks, the reward-hack audit, and the split manifests |
 | [`sft/`](sft/README.md) | Fine-tuning: scripted demonstrations, the Colab notebook, the teacher route |

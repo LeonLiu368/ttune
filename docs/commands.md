@@ -1,6 +1,6 @@
 # Commands
 
-Every command runs as `python -m <package> <command>` from the repository root. `--help` on any command or subcommand prints its full options; a test checks that all 30 render.
+Every command runs as `python -m <package> <command>` from the repository root. `--help` on any command or subcommand prints its full options; a test checks that they all render.
 
 | Needs | Install |
 |---|---|
@@ -9,7 +9,7 @@ Every command runs as `python -m <package> <command>` from the repository root. 
 | Anything that computes answers (envgen, the calculator, splits, scripted demonstrations) | `pip install -r requirements-envgen.txt` (policyengine-us 2.50.1) |
 | Serving a model locally | `pip install -r requirements-local-llm.txt` (llama.cpp server) |
 | Rendering a document's text | `pdftotext`, from poppler-utils |
-| The viewer with its Tasks section | `pip install -r requirements-docgen.txt` (reportlab draws the PDFs) |
+| The results site | `pip install -r requirements-viewer.txt` (evals-viewer, and reportlab for the PDFs) |
 | Running tasks | Docker, and [Harbor](https://github.com/laude-institute/harbor) 0.25.0 (`uv tool install harbor==0.25.0`) |
 
 ## scraper: official sources
@@ -83,12 +83,13 @@ python -m evals run --set id --limit 5 --model local/qwen3-4b-instruct --base-ur
 python -m evals compare <run id>
 ```
 
-## viewer: the results site
+## The results site ([evals-viewer](https://github.com/LeonLiu368/evals-viewer))
 
 | Command | What it does |
 |---|---|
-| `viewer build [--out DIR]` | Write the static site from `evals/results/` (default `_site/`): experiments, the 400 holdout tasks with their files, and every run |
-| `viewer serve [--port P] [--private-splits DIR]` | Serve the viewer locally, plus a launch form that starts eval runs on GitHub Actions. `--private-splits` adds train and validation tasks from a decrypted splits artifact, on this machine only ([viewer/README.md](../viewer/README.md)) |
+| `harbortask bundle [--out DIR] [--limit N]` | Export the 400 holdout tasks (their files, facets and answers) and every run in `evals/results/` as an evals-viewer bundle (default `build/bundle/`). Train and validation tasks are never included. |
+| `evals-viewer serve --bundle build/bundle` | Serve the site locally; it rebuilds as the bundle changes |
+| `evals-viewer build --bundle build/bundle --out _site` | Write the static site, as the Viewer site workflow does |
 
 ## Other
 
