@@ -87,9 +87,9 @@ python -m evals compare <run id>
 
 | Command | What it does |
 |---|---|
-| `harbortask bundle [--out DIR] [--limit N]` | Export the 400 holdout tasks (their files, facets and answers) and every run in `evals/results/` as an evals-viewer bundle (default `build/bundle/`). Train and validation tasks are never included. |
-| `evals-viewer serve --bundle build/bundle` | Serve the site locally; it rebuilds as the bundle changes |
-| `evals-viewer build --bundle build/bundle --out _site` | Write the static site, as the Viewer site workflow does |
+| `harbortask experiments --repo DIR [--only ID ...] [--limit N]` | Write the 400 holdout tasks to `DIR/task-sets/ttune-benefits-holdout/` and the three experiments (`ttune-benefits-agent`, `ttune-benefits-one-reply-docs`, `ttune-benefits-one-reply-summary`) with every run in `evals/results/` to `DIR/experiments/`. `DIR` is usually a checkout of evals-viewer. Train and validation tasks are never included. |
+| `evals-viewer check --repo DIR` | Check the experiments, as evals-viewer's pull request check does |
+| `evals-viewer serve --repo DIR` | Browse them locally; it rebuilds as they change |
 
 ## Other
 

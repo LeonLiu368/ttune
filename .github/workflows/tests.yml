@@ -19,7 +19,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      # requirements-viewer.txt brings reportlab and evals-viewer (for the bundle export tests).
+      # requirements-viewer.txt brings reportlab and evals-viewer (for the experiments export tests).
       - run: pip install -r requirements-dev.txt -r requirements-viewer.txt
 
       - run: python -m pytest -q

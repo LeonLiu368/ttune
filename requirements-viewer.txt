@@ -1,4 +1,4 @@
-# The results site: evals-viewer builds it from the bundle `python -m harbortask bundle` writes.
+# Publishing results: `python -m harbortask experiments` writes evals-viewer experiments (github.com/LeonLiu368/evals-viewer).
 # reportlab (in requirements-docgen.txt) draws each task's PDFs.
 -r requirements-docgen.txt
 evals-viewer @ git+https://github.com/LeonLiu368/evals-viewer@main

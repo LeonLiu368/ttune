@@ -1,0 +1,62 @@
+name: Publish to evals-viewer
+
+# Opens a pull request on github.com/LeonLiu368/evals-viewer with one of ttune's experiments: the holdout tasks
+# (task-sets/ttune-benefits-holdout, shared by all three) and every run from evals/results/ that belongs to it.
+# Only the holdout goes out; train and validation answers stay secret.
+#
+# One-time setup: a fine-grained token with access to LeonLiu368/evals-viewer only (Contents: read and write,
+# Pull requests: read and write), saved here as the Actions secret EVALS_VIEWER_TOKEN.
+on:
+  workflow_dispatch:
+    inputs:
+      experiment:
+        description: Which experiment
+        type: choice
+        options:
+          - ttune-benefits-agent
+          - ttune-benefits-one-reply-docs
+          - ttune-benefits-one-reply-summary
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/checkout@v4
+        with:
+          repository: LeonLiu368/evals-viewer
+          token: ${{ secrets.EVALS_VIEWER_TOKEN }}
+          path: evals-viewer
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      # The evals-viewer checkout itself, so the experiment is written by the version that will show it.
+      - run: pip install -r requirements.txt -r requirements-docgen.txt ./evals-viewer
+
+      - name: Write the experiment
+        run: |
+          python -m harbortask experiments --repo evals-viewer --only "${{ inputs.experiment }}"
+          evals-viewer check --repo evals-viewer "evals-viewer/experiments/${{ inputs.experiment }}"
+
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.EVALS_VIEWER_TOKEN }}
+          path: evals-viewer
+          add-paths: |
+            experiments/${{ inputs.experiment }}
+            task-sets/ttune-benefits-holdout
+          branch: ttune/${{ inputs.experiment }}
+          title: "Add ${{ inputs.experiment }} from ttune"
+          commit-message: "Add ${{ inputs.experiment }} from ttune"
+          body: |
+            ttune's `${{ inputs.experiment }}` experiment: the 400 holdout tasks and every run of this kind in
+            [evals/results](https://github.com/${{ github.repository }}/tree/${{ github.sha }}/evals/results).
+
+            Published by the [Publish to evals-viewer](https://github.com/${{ github.repository }}/actions/runs/${{ github.run_id }}) workflow from ${{ github.repository }}@${{ github.sha }}.

@@ -5,7 +5,7 @@ An RL environment for public-benefits eligibility, in the [Harbor](https://githu
 An agent gets a household's paperwork as PDFs (an application, pay stubs, a lease, benefit letters) and a terminal. It works out SNAP, the EITC, Medicaid and WIC, using [PolicyEngine](https://github.com/PolicyEngine/policyengine-us) as a calculator, and writes its answer to a file. A separate verifier scores that answer against PolicyEngine's exact result. Every household is synthetic, so there's no private data.
 
 - **Status:** [ROADMAP.md](ROADMAP.md) has what's done, in progress and next, and every finding so far.
-- **Results:** the [results site](https://leonliu368.github.io/ttune/), built with [evals-viewer](https://github.com/LeonLiu368/evals-viewer), has every experiment and task: a leaderboard per experiment, each task's documents as the agent sees them, and every trial's agent steps and answer next to PolicyEngine's.
+- **Results:** on [evals-viewer](https://leonliu368.github.io/evals-viewer/), as three experiments (the agent, one reply from the paperwork, one reply from a summary): runs ranked side by side, each task's documents as the agent sees them, and every trial's steps and answer next to PolicyEngine's. The Publish to evals-viewer workflow sends them there as pull requests.
 - **How it works:** [docs/architecture.md](docs/architecture.md).
 
 ## How it works
@@ -54,7 +54,7 @@ python -m pytest -q                                               # the PolicyEn
 python -m harbortask build --samples                              # rebuild the 6 sample tasks in tasks/
 harbor run -p tasks/benefits-5e5278f3df -a oracle -e docker       # the reference answer: reward 1.0 (needs Docker, Harbor 0.25.0)
 pip install -r requirements-viewer.txt                            # evals-viewer, for the results site
-python -m harbortask bundle && evals-viewer serve --bundle build/bundle   # the results site, locally
+python -m harbortask experiments --repo build/ev && evals-viewer serve --repo build/ev   # the results, locally
 ```
 
 [docs/commands.md](docs/commands.md) lists every command. [docs/workflows.md](docs/workflows.md) covers the GitHub Actions workflows that run the evals, build the splits and write the training data. It also lists the secrets they need and what each one costs.

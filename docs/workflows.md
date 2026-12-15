@@ -8,7 +8,8 @@ Everything heavy runs on GitHub's free runners: evals, task builds, the agentic 
 |---|---|---|---|---|---|
 | Tests | `tests.yml` | Every push and PR | $0 | none | Pass or fail |
 | Harbor tasks | `harbor.yml` | Pushes and PRs that touch tasks or scoring; by hand | $0 | none | The Oracle scores 1.0 and an empty answer scores 0 on every sample task, in Docker |
-| Viewer site | `pages.yml` | Pushes that touch results, tasks, households or documents; by hand | $0 | none | The [results site](https://leonliu368.github.io/ttune/) on GitHub Pages |
+| Publish to evals-viewer | `publish.yml` | By hand | $0 | `EVALS_VIEWER_TOKEN` | A PR on evals-viewer with one experiment |
+| Site | `pages.yml` | Pushes that change it; by hand | $0 | none | A page at leonliu368.github.io/ttune that redirects to evals-viewer |
 | Scrape sources | `scrape.yml` | Monthly (06:17 UTC on the 3rd); by hand | $0 | none | A PR with new source snapshots and the PolicyEngine check |
 | Eval (self-hosted model) | `eval-local.yml` | By hand | $0 | none | A PR with an evals run |
 | Eval | `eval.yml` | By hand | $0 unless `allow_paid` | `OPENROUTER_API_KEY` | A PR with an evals run |
@@ -30,9 +31,15 @@ This workflow runs `python -m pytest` twice:
 
 This workflow first checks that `tasks/` matches what `python -m harbortask build --samples` writes. It then runs Harbor's Oracle agent on each sample task in Docker; each must score 1.0. A copy of one task with an empty answer must score 0.
 
-### Viewer site
+### Publish to evals-viewer
 
-This workflow exports the 400 holdout tasks (with their files and PDFs) and every run in `evals/results/` with `python -m harbortask bundle`, builds the site with [evals-viewer](https://github.com/LeonLiu368/evals-viewer), and publishes it to GitHub Pages. It never includes train or validation tasks.
+This workflow opens a pull request on [evals-viewer](https://github.com/LeonLiu368/evals-viewer) with one of ttune's three experiments, picked when you start it: `ttune-benefits-agent`, `ttune-benefits-one-reply-docs` or `ttune-benefits-one-reply-summary`. It runs `python -m harbortask experiments`, which writes the 400 holdout tasks (with their PDFs) to `task-sets/ttune-benefits-holdout/` and the experiment's runs from `evals/results/`, then `evals-viewer check`. Running it again updates the same pull request until it merges. It never includes train or validation tasks, and API errors appear only as "API error", "API timeout" or "rate limited", never their text.
+
+It needs `EVALS_VIEWER_TOKEN`: a fine-grained token with access to LeonLiu368/evals-viewer only, with Contents and Pull requests set to read and write.
+
+### Site
+
+ttune's results used to have their own site. This workflow now publishes a page at the old address that sends visitors to evals-viewer.
 
 ### Scrape sources
 

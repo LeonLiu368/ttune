@@ -49,9 +49,10 @@ def main(argv: list[str] | None = None) -> int:
     tj = agsub.add_parser("trajectories", help="add the trials' agent turns to a run collected without them")
     tj.add_argument("run_id")
     tj.add_argument("--jobs", type=Path, nargs="+", required=True, help="the Harbor job directories of the run's shards")
-    bu = sub.add_parser("bundle", help="export the holdout tasks and every eval run as an evals-viewer bundle")
-    bu.add_argument("--out", type=Path, default=ROOT / "build" / "bundle")
-    bu.add_argument("--limit", type=int, default=None, help="only the first N tasks of each holdout set (for a quick look)")
+    ex = sub.add_parser("experiments", help="export the holdout tasks and every eval run as evals-viewer experiments")
+    ex.add_argument("--repo", type=Path, required=True, help="a checkout of evals-viewer (or any folder) to write into")
+    ex.add_argument("--only", nargs="*", default=None, help="just these experiment ids")
+    ex.add_argument("--limit", type=int, default=None, help="only the first N tasks of each holdout set (for a quick look)")
     sc = sub.add_parser("scripted", help="scripted SFT demonstrations ($0): terminus-2 conversations from a split")
     sc.add_argument("--split", choices=("train", "validation"), default=None, help="a secret-seeded split")
     sc.add_argument("--n-cases", type=int, default=None, help="the split's size, as built (default: 1000 / 200)")
@@ -90,15 +91,12 @@ def main(argv: list[str] | None = None) -> int:
     co.add_argument("--compare-to", default=None, help="a one-shot run on the same households, for comparison.md")
     args = parser.parse_args(argv)
 
-    if args.command == "bundle":
-        import shutil
+    if args.command == "experiments":
+        from harbortask import experiments
 
-        from harbortask import bundle
-
-        if args.out.exists():
-            shutil.rmtree(args.out)
-        counts = bundle.export(args.out, task_limit=args.limit)
-        print(f"wrote {counts['tasks']} tasks, {counts['runs']} runs and {counts['trials']} trials to {args.out}")
+        counts = experiments.export(args.repo, task_limit=args.limit, only=args.only)
+        print(f"wrote {counts['tasks']} tasks and {counts['experiments']} experiments ({counts['runs']} runs, "
+              f"{counts['trials']} trials) to {args.repo}")
         return 0
 
     if args.command == "scripted":

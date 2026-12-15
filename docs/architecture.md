@@ -110,7 +110,7 @@ Two ways to evaluate, both $0 on GitHub's runners:
 
 Every run lands in `evals/results/<run id>/` with per-household results and a `comparison.md`. Agent runs also keep each trial's turns in `trajectories/`. The comparison covers mean reward with bootstrap intervals, balanced accuracy and false denials per program, and the OOD shift families.
 
-`python -m harbortask bundle` exports all of it as an [evals-viewer](https://github.com/LeonLiu368/evals-viewer) bundle, and the Viewer site workflow publishes it to GitHub Pages:
+`python -m harbortask experiments` writes all of it as three [evals-viewer](https://github.com/LeonLiu368/evals-viewer) experiments over one shared task set, and the Publish to evals-viewer workflow opens a pull request there with each. Once merged, they're on the [site](https://leonliu368.github.io/evals-viewer/):
 - **Experiments:** runs grouped by how they worked, with a leaderboard and a task × run grid.
 - **Tasks:** the 400 holdout tasks, searchable. Each one shows its real files and PDFs next to any run's trial: the timeline, the answer against PolicyEngine's, and every agent step.
 

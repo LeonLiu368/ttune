@@ -1,20 +1,11 @@
-name: Viewer site
+name: Site
 
-# Publishes ttune's results with evals-viewer (github.com/LeonLiu368/evals-viewer) to GitHub Pages whenever results or
-# tasks change on main: `python -m harbortask bundle` exports the holdout tasks and every run, evals-viewer builds the site.
-# One-time setup: repository Settings -> Pages -> Build and deployment -> Source: GitHub Actions.
+# ttune's results now live on evals-viewer (https://leonliu368.github.io/evals-viewer/), added there by
+# publish.yml. This keeps the old address working: it publishes a page that sends visitors there.
 on:
   push:
     branches: [main]
-    paths:
-      - "evals/results/**"
-      - "requirements-viewer.txt"
-      - "data/households/**"
-      - "data/documents/**"
-      - "evals/experiments.json"
-      - "harbortask/**"
-      - "tasks/**"
-      - ".github/workflows/pages.yml"
+    paths: [".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -30,18 +21,25 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      # evals-viewer, and reportlab to draw each task's PDFs.
-      - run: pip install -r requirements-viewer.txt
-
-      - run: python -m harbortask bundle --out build/bundle && evals-viewer validate --bundle build/bundle
-
-      - run: evals-viewer build --bundle build/bundle --out _site
+      - name: Write the redirect
+        run: |
+          mkdir -p _site
+          cat > _site/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <head>
+          <meta charset="utf-8">
+          <title>ttune results have moved</title>
+          <meta http-equiv="refresh" content="0; url=https://leonliu368.github.io/evals-viewer/">
+          <link rel="canonical" href="https://leonliu368.github.io/evals-viewer/">
+          <script>location.replace("https://leonliu368.github.io/evals-viewer/");</script>
+          </head>
+          <body>
+          <p>ttune's results are now at <a href="https://leonliu368.github.io/evals-viewer/">leonliu368.github.io/evals-viewer</a>.</p>
+          </body>
+          </html>
+          HTML
+          cp _site/index.html _site/404.html
 
       - uses: actions/upload-pages-artifact@v3
         with:
